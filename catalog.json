@@ -150,7 +150,7 @@
       "name": "MHD Sports",
       "icon": "https://raw.githubusercontent.com/guiterhd-bit/thumbnails/main/mhd-sports.png",
       "category": "Thể Thao",
-      "version": "1.0",
+      "version": "1.15",
       "size": "8 MB",
       "url": "https://github.com/guiterhd-bit/kho-apps/raw/refs/heads/main/misp.apk",
       "desc": "Bóng Đá Nhà Cái",
@@ -203,15 +203,6 @@
       "favorite": true
     },
     {
-      "name": "Hiếu Gà Phim",
-      "icon": "https://raw.githubusercontent.com/guiterhd-bit/thumbnails/main/hieugaphim.png",
-      "category": "Giải Trí",
-      "version": "3.0.5",
-      "size": "50 MB",
-      "url": "https://github.com/guiterhd-bit/kho-apps/raw/refs/heads/main/hieugaphimTV.apk",
-      "desc": "Xem Phim Miễn Phí"
-    },
-    {
       "name": "Film4K",
       "icon": "https://raw.githubusercontent.com/guiterhd-bit/thumbnails/main/Film4k.png",
       "category": "Giải Trí",
@@ -220,6 +211,15 @@
       "url": "https://github.com/guiterhd-bit/kho-apps/raw/refs/heads/main/Film4k.apk",
       "desc": "Xem Phim Miễn Phí",
       "favorite": true
+    },
+    {
+      "name": "CôBe Phim",
+      "icon": "https://raw.githubusercontent.com/guiterhd-bit/thumbnails/main/phimcobe.png",
+      "category": "Giải Trí",
+      "version": "1.0.22",
+      "size": "20 MB",
+      "url": "https://github.com/guiterhd-bit/kho-apps/raw/refs/heads/main/phimcobe.apk",
+      "desc": "Xem Phim Miễn Phí"
     },
     {
       "name": "Mê Phim",
@@ -240,12 +240,39 @@
       "desc": "Xem Phim Miễn Phí"
     },
     {
+      "name": "HH3D Phim",
+      "icon": "https://raw.githubusercontent.com/guiterhd-bit/thumbnails/main/hh3d.png",
+      "category": "Giải Trí",
+      "version": "1.0.6",
+      "size": "2.5 MB",
+      "url": "https://github.com/guiterhd-bit/kho-apps/raw/refs/heads/main/hh3d.apk",
+      "desc": "Xem Phim Miễn Phí"
+    },
+    {
+      "name": "VXM Cinema",
+      "icon": "https://raw.githubusercontent.com/guiterhd-bit/thumbnails/main/vxmcinema.png",
+      "category": "Giải Trí",
+      "version": "1.3",
+      "size": "6 MB",
+      "url": "https://github.com/guiterhd-bit/kho-apps/raw/refs/heads/main/vxmcinema.apk",
+      "desc": "Xem Phim Miễn Phí"
+    },
+    {
       "name": "NVC Phim",
       "icon": "https://raw.githubusercontent.com/guiterhd-bit/thumbnails/main/NVC.png",
       "category": "Giải Trí",
       "version": "2.3.8",
       "size": "20 MB",
       "url": "https://github.com/guiterhd-bit/kho-apps/raw/refs/heads/main/NVC.apk",
+      "desc": "Xem Phim Miễn Phí"
+    },
+    {
+      "name": "Hiếu Gà Phim",
+      "icon": "https://raw.githubusercontent.com/guiterhd-bit/thumbnails/main/hieugaphim.png",
+      "category": "Giải Trí",
+      "version": "3.0.5",
+      "size": "50 MB",
+      "url": "https://github.com/guiterhd-bit/kho-apps/raw/refs/heads/main/hieugaphimTV.apk",
       "desc": "Xem Phim Miễn Phí"
     },
     {
