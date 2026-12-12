@@ -43,7 +43,7 @@
       "category": "Truyền Hình",
       "version": "1.0",
       "size": "1.5 MB",
-      "url": "https://github.com/guiterhd-bit/kho-apps/raw/refs/heads/main/JKTivi.apk",
+      "url": "https://github.com/guiterhd-bit/kho-apps/raw/refs/heads/main/jktv.apk",
       "desc": "Truyền hình trực tiếp",
       "favorite": true
     },
@@ -357,6 +357,24 @@
       "size": "7,1 MB",
       "url": "https://github.com/guiterhd-bit/kho-apps/raw/refs/heads/main/Beecube.apk",
       "desc": "Kho ứng dụng TV"
+    },
+    {
+      "name": "JK Projectivy Launcher",
+      "icon": "https://raw.githubusercontent.com/guiterhd-bit/thumbnails/main/projectivy.png",
+      "category": "Tiện Ích",
+      "version": "4.66",
+      "size": "13 MB",
+      "url": "https://github.com/guiterhd-bit/kho-apps/raw/refs/heads/main/launcherT.apk",
+      "desc": "Giao diện TV"
+    },
+    {
+      "name": "JK Voice",
+      "icon": "https://raw.githubusercontent.com/guiterhd-bit/thumbnails/main/JKV.png",
+      "category": "Tiện Ích",
+      "version": "1.3",
+      "size": "3 MB",
+      "url": "https://github.com/guiterhd-bit/kho-apps/raw/refs/heads/main/jkv.apk",
+      "desc": "Voice Xiaomi TV"
     },
     {
       "name": "Bluetooth Scanner",
