@@ -2,18 +2,23 @@ package com.jks.store;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.app.DownloadManager;
 import android.content.ActivityNotFoundException;
+import android.content.ClipData;
 import android.content.DialogInterface;
 import android.app.UiModeManager;
 import android.content.Context;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.content.Intent;
+import android.database.Cursor;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Environment;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.ParcelFileDescriptor;
 import android.provider.Settings;
 import android.view.View;
 import android.webkit.JavascriptInterface;
@@ -21,28 +26,23 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
-import androidx.core.content.FileProvider;
-
-import dadb.AdbKeyPair;
-import dadb.Dadb;
-
 import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.util.Locale;
 
 public class MainActivity extends Activity {
 
     private WebView web;
     private final Handler ui = new Handler(Looper.getMainLooper());
     private volatile boolean busy = false;
+    private volatile boolean destroyed = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -56,6 +56,12 @@ public class MainActivity extends Activity {
         web.loadUrl("file:///android_asset/index.html");
         setContentView(web);
         web.requestFocus();
+    }
+
+    @Override
+    protected void onDestroy() {
+        destroyed = true;
+        super.onDestroy();
     }
 
     /** Ẩn thanh trạng thái/thanh điều hướng để giao diện phủ kín màn hình (điện thoại). */
@@ -124,82 +130,123 @@ public class MainActivity extends Activity {
         }
     }
 
-    /** Android 7.0+ dùng thư mục cache + FileProvider; Android 5.1-6.0 cần file ở bộ nhớ ngoài của app. */
-    private File apkFile() {
-        File base = Build.VERSION.SDK_INT >= 24 ? getCacheDir() : getExternalFilesDir(null);
-        if (base == null) base = getCacheDir();
-        File dir = new File(base, "apk");
+    private DownloadManager dm() {
+        return (DownloadManager) getSystemService(Context.DOWNLOAD_SERVICE);
+    }
+
+    /** Tên file APK an toàn, suy ra từ đường dẫn của link tải. */
+    private String apkFileName(String url) {
+        String raw = Uri.parse(url).getLastPathSegment();
+        if (raw == null || raw.length() == 0) raw = "application.apk";
+        String n = ("JKStore-" + raw).replaceAll("[^A-Za-z0-9._-]", "_");
+        if (!n.toLowerCase(Locale.ROOT).endsWith(".apk")) n = n + ".apk";
+        return n;
+    }
+
+    /** Giống MiHD Store: giao việc tải cho DownloadManager của hệ thống (tự theo chuyển hướng, có thông báo). */
+    private long startDownload(String url, String name) throws IOException {
+        Uri uri = Uri.parse(url);
+        String sch = uri.getScheme();
+        if (!"https".equalsIgnoreCase(sch) && !"http".equalsIgnoreCase(sch)) {
+            throw new IOException("Link tải không hợp lệ");
+        }
+        File dir = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
+        if (dir == null) throw new IOException("Không truy cập được bộ nhớ để lưu APK");
         dir.mkdirs();
-        return new File(dir, "update.apk");
-    }
+        String fileName = apkFileName(url);
+        new File(dir, fileName).delete(); // tránh DownloadManager tự đổi tên thành "-1.apk"
 
-    private File download(String url, String name) throws IOException {
-        File f = apkFile();
-        HttpURLConnection c = open(url);
-        long total = c.getContentLength();
-        try (InputStream in = c.getInputStream(); FileOutputStream out = new FileOutputStream(f)) {
-            byte[] buf = new byte[32768];
-            long done = 0;
-            int n;
-            int last = -1;
-            while ((n = in.read(buf)) != -1) {
-                out.write(buf, 0, n);
-                done += n;
-                int p = total > 0 ? (int) (done * 100 / total) : (int) (done / 1048576);
-                if (p != last) {
-                    last = p;
-                    if (total > 0) status("Đang tải " + name + ": " + p + "%");
-                    else status("Đang tải " + name + ": " + p + " MB");
-                }
-            }
-        } finally {
-            c.disconnect();
-        }
-        f.setReadable(true, false);
-        // Kiểm tra đúng là file APK (file zip bắt đầu bằng "PK")
-        try (FileInputStream chk = new FileInputStream(f)) {
-            int a = chk.read();
-            int b = chk.read();
-            if (a != 'P' || b != 'K') {
-                throw new IOException("Link này không phải file APK tải trực tiếp");
-            }
-        }
-        return f;
-    }
-
-    /** Bật ADB (nếu được cấp WRITE_SECURE_SETTINGS) rồi cài APK qua ADB nội bộ của TV. Trả về true nếu cài xong. */
-    private boolean installViaAdb(File apk, String name) {
-        Dadb dadb = null;
+        DownloadManager.Request r = new DownloadManager.Request(uri)
+                .setTitle("JK Store")
+                .setDescription("Đang tải " + name)
+                .setMimeType("application/vnd.android.package-archive")
+                .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+                .setAllowedOverMetered(true)
+                .setDestinationInExternalFilesDir(this, Environment.DIRECTORY_DOWNLOADS, fileName);
         try {
-            if (getPackageManager().checkPermission("android.permission.WRITE_SECURE_SETTINGS", getPackageName())
-                    == PackageManager.PERMISSION_GRANTED) {
-                try {
-                    Settings.Global.putInt(getContentResolver(), "adb_enabled", 1);
-                } catch (Exception ignored) {
+            return dm().enqueue(r);
+        } catch (RuntimeException e) {
+            throw new IOException("Không bắt đầu được việc tải: " + e.getMessage());
+        }
+    }
+
+    /** Chờ tải xong, báo phần trăm lên giao diện. */
+    private void waitDownload(long id, String name) throws IOException, InterruptedException {
+        String last = "";
+        while (!destroyed) {
+            Cursor c = dm().query(new DownloadManager.Query().setFilterById(id));
+            try {
+                if (c == null || !c.moveToFirst()) throw new IOException("Việc tải đã bị hủy");
+                int st = c.getInt(c.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS));
+                if (st == DownloadManager.STATUS_SUCCESSFUL) return;
+                if (st == DownloadManager.STATUS_FAILED) {
+                    int reason = c.getInt(c.getColumnIndexOrThrow(DownloadManager.COLUMN_REASON));
+                    throw new IOException("Tải thất bại (mã " + reason + "). Kiểm tra mạng hoặc link tải.");
                 }
+                long done = c.getLong(c.getColumnIndexOrThrow(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR));
+                long total = c.getLong(c.getColumnIndexOrThrow(DownloadManager.COLUMN_TOTAL_SIZE_BYTES));
+                String t;
+                if (st == DownloadManager.STATUS_PAUSED) t = "Đang chờ kết nối mạng…";
+                else if (total > 0) t = "Đang tải " + name + ": " + (int) (done * 100 / total) + "%";
+                else t = "Đang tải " + name + ": " + (done / 1048576) + " MB";
+                if (!t.equals(last)) {
+                    last = t;
+                    status(t);
+                }
+            } finally {
+                if (c != null) c.close();
             }
-            File priv = new File(getFilesDir(), "adbkey");
-            File pub = new File(getFilesDir(), "adbkey.pub");
-            if (!priv.exists() || !pub.exists()) {
-                AdbKeyPair.generate(priv, pub);
-            }
-            AdbKeyPair keyPair = AdbKeyPair.read(priv, pub);
-            status("Đang cài " + name + " qua ADB… Nếu TV hỏi cho phép gỡ lỗi USB, hãy chọn \"Luôn cho phép\".");
-            dadb = Dadb.create("127.0.0.1", 5555, keyPair);
-            dadb.install(apk, "-r");
-            status("Đã cài xong " + name);
-            return true;
-        } catch (Throwable t) {
-            // ADB chưa bật / bị từ chối / lỗi cài: dùng trình cài đặt hệ thống
-            status("Không cài được qua ADB, chuyển sang trình cài đặt hệ thống…");
-            return false;
+            Thread.sleep(400);
+        }
+        throw new IOException("Đã hủy");
+    }
+
+    /** File APK thật là file zip, bắt đầu bằng "PK". Nếu không đọc được thì bỏ qua bước kiểm tra. */
+    private void checkIsApk(long id) throws IOException {
+        int a, b;
+        InputStream in = null;
+        try {
+            ParcelFileDescriptor pfd = dm().openDownloadedFile(id);
+            in = new ParcelFileDescriptor.AutoCloseInputStream(pfd);
+            a = in.read();
+            b = in.read();
+        } catch (Exception e) {
+            return;
         } finally {
-            if (dadb != null) {
+            if (in != null) {
                 try {
-                    dadb.close();
+                    in.close();
                 } catch (Exception ignored) {
                 }
             }
+        }
+        if (a != 'P' || b != 'K') {
+            try {
+                dm().remove(id);
+            } catch (Exception ignored) {
+            }
+            throw new IOException("Link này không phải file APK tải trực tiếp");
+        }
+    }
+
+    /** Mở trình cài đặt của Android bằng uri do DownloadManager cấp (giống MiHD Store). */
+    private void openInstaller(long id) {
+        Uri apkUri = dm().getUriForDownloadedFile(id);
+        if (apkUri == null) {
+            status("Không tìm thấy tệp APK đã tải.");
+            return;
+        }
+        try {
+            Intent i = new Intent(Intent.ACTION_VIEW);
+            i.setDataAndType(apkUri, "application/vnd.android.package-archive");
+            i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK
+                    | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+            i.setClipData(ClipData.newUri(getContentResolver(), "JK Store APK", apkUri));
+            startActivity(i);
+            status("Đã mở trình cài đặt.");
+        } catch (Exception ex) {
+            status("Không mở được trình cài đặt: " + ex.getMessage());
+            showPermissionDialog();
         }
     }
 
@@ -228,8 +275,7 @@ public class MainActivity extends Activity {
         String msg = "Để cài ứng dụng, cần bật quyền cài đặt cho JK Store.\n\n"
                 + "Bấm \"Mở cài đặt\" rồi bật \"Cho phép cài ứng dụng\" / \"Nguồn không xác định\".\n\n"
                 + "Nếu TV không mở được màn hình đó, vào: Cài đặt > Tài khoản và bảo mật > Bảo mật > Cài ứng dụng không rõ nguồn "
-                + "(hoặc cài đặt có tên tương tự), bật cho \"JK Store\".\n\n"
-                + "Cách khác (qua ADB):\nadb shell appops set " + getPackageName() + " REQUEST_INSTALL_PACKAGES allow";
+                + "(hoặc cài đặt có tên tương tự), bật cho \"JK Store\".";
         new AlertDialog.Builder(this)
                 .setTitle("Cần cấp quyền cài đặt")
                 .setMessage(msg)
@@ -237,7 +283,7 @@ public class MainActivity extends Activity {
                     @Override
                     public void onClick(DialogInterface d, int w) {
                         if (!openInstallPermissionScreen()) {
-                            status("TV không mở được cài đặt. Hãy vào Cài đặt > Bảo mật và bật thủ công, hoặc dùng ADB.");
+                            status("TV không mở được cài đặt. Hãy vào Cài đặt > Bảo mật và bật thủ công.");
                         }
                     }
                 })
@@ -310,44 +356,20 @@ public class MainActivity extends Activity {
                 status("Đang tải, vui lòng đợi…");
                 return;
             }
-            // Không chặn theo canRequestPackageInstalls(): một số ROM Xiaomi nội địa báo false dù đã cấp quyền
-            // qua ADB. Cứ tải và mở trình cài đặt; nếu hệ thống thật sự từ chối thì mới hiện hướng dẫn.
-            final boolean maybeNoPerm = Build.VERSION.SDK_INT >= 26
-                    && !getPackageManager().canRequestPackageInstalls();
             busy = true;
             new Thread(new Runnable() {
                 @Override
                 public void run() {
                     try {
-                        File f = download(url, name);
-                        // Ưu tiên cài qua ADB nội bộ (không cần cấp quyền); lỗi thì quay về trình cài đặt hệ thống
-                        if (installViaAdb(f, name)) {
-                            return;
-                        }
-                        status("Đã tải xong. Đang mở màn hình cài đặt…");
-                        Uri uri;
-                        if (Build.VERSION.SDK_INT >= 24) {
-                            uri = FileProvider.getUriForFile(MainActivity.this,
-                                    getPackageName() + ".fileprovider", f);
-                        } else {
-                            uri = Uri.fromFile(f); // Android 5.1-6.0 chưa hỗ trợ content:// cho trình cài đặt
-                        }
-                        final Intent i = new Intent(Intent.ACTION_VIEW);
-                        i.setDataAndType(uri, "application/vnd.android.package-archive");
-                        i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+                        status("Đang bắt đầu tải " + name + "…");
+                        final long id = startDownload(url, name);
+                        waitDownload(id, name);
+                        checkIsApk(id);
+                        status("Đã tải xong. Đang mở trình cài đặt…");
                         ui.post(new Runnable() {
                             @Override
                             public void run() {
-                                try {
-                                    MainActivity.this.startActivity(i);
-                                } catch (Exception ex) {
-                                    status("Không mở được trình cài đặt: " + ex.getMessage());
-                                    showPermissionDialog();
-                                    return;
-                                }
-                                if (maybeNoPerm) {
-                                    status("Nếu trình cài đặt không hiện, hãy bật quyền cài ứng dụng cho JK Store.");
-                                }
+                                openInstaller(id);
                             }
                         });
                     } catch (Exception e) {

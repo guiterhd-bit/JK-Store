@@ -14,7 +14,7 @@ android {
     defaultConfig {
         applicationId "com.jks.store"
         minSdk 22            // Android 5.1.1 trở lên
-        targetSdk 34
+        targetSdk 25          // như MiHD Store: dùng đường cài đặt "nguồn không xác định" kiểu cũ, chạy được trên Android 5.1 → 9+
         versionCode vcode
         versionName "1.0.${vcode}"
     }
@@ -49,7 +49,5 @@ android {
 }
 
 dependencies {
-    implementation 'androidx.core:core:1.12.0'
-    // Máy khách ADB: cài APK qua ADB nội bộ của TV (127.0.0.1:5555), không cần quyền "nguồn không xác định"
-    implementation 'dev.mobile:dadb:1.2.10'
+    // Không cần thư viện ngoài: tải bằng DownloadManager, cài bằng trình cài đặt hệ thống (giống MiHD Store)
 }
