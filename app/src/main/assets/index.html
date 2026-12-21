@@ -128,7 +128,7 @@ html.phone{font-size:2.9vh}
 var phone=false,touch=false;
 try{if(window.Android&&Android.isPhone&&Android.isPhone()){phone=true;touch=true;document.documentElement.className="phone"}}catch(e){}
 window.addEventListener("touchstart",function(){touch=true},true);
-var EMO={"Yêu Thích":"⭐","YouTube":"▶️","Truyền Hình":"📺","Thể Thao":"⚽","Giải Trí":"🎬","Tiện Ích":"🧰","Android 5.1.1":"🤖"};
+var EMO={"Yêu Thích":"⭐","YouTube":"▶️","Truyền Hình":"📺","Thể Thao":"⚽","Giải Trí":"🎬","Tiện Ích":"🔧","Android 5.1.1":"📱"};
 var TABS=["Yêu Thích","YouTube","Truyền Hình","Thể Thao","Giải Trí","Tiện Ích","Android 5.1.1"],ALL=TABS[0],apps=[],cat=ALL,cur=null,lastCard=0,q="";
 /* Mỗi lần focus sang một ứng dụng: chọn một màu ngẫu nhiên (khác rõ so với màu trước) rồi nhuộm toàn giao diện. */
 var toneFront=0,curPal=-1,lastCardApp=null;
