@@ -31,6 +31,11 @@ android {
         }
     }
 
+    lint {
+        // App cài trực tiếp (không lên Google Play), cố ý dùng targetSdk 25 để cài được trên Android 5.1–9
+        disable 'ExpiredTargetSdkVersion', 'OldTargetApi'
+    }
+
     buildTypes {
         debug {
             // Thu nhỏ mã và tài nguyên cho nhẹ; vẫn ký bằng khóa debug để cài trực tiếp
