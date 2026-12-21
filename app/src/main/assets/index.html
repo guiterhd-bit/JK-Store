@@ -45,7 +45,7 @@ button{font-family:inherit;color:#fff;border:0;background:none;padding:0;margin:
 #pbw{display:none;margin-top:.7rem;width:24rem;max-width:100%;height:.5rem;border-radius:1rem;background:rgba(255,255,255,.16);overflow:hidden}
 #pb{height:100%;width:0;border-radius:1rem;background:linear-gradient(110deg,#f59e0b,#c026d3);-webkit-transition:width .3s ease;transition:width .3s ease}
 #st{margin-top:1rem;min-height:1.3rem;font-size:.95rem;font-weight:700;color:#fcd34d}
-#hart{display:none;position:relative;flex:none;width:27rem;height:15.2rem;border-radius:.9rem;overflow:hidden;background:#171b2b;box-shadow:0 1rem 3rem rgba(124,58,237,.35)}
+#hart{display:none;position:relative;flex:none;width:27rem;height:15.2rem;border-radius:.9rem;overflow:hidden;background:#171b2b;box-shadow:0 1rem 3rem rgba(124,58,237,.20)}
 #hart.on{display:block}
 #himg{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;opacity:1;-webkit-transition:opacity .25s ease;transition:opacity .25s ease}
 #himg.out{opacity:0}
@@ -134,44 +134,43 @@ window.addEventListener("touchstart",function(){touch=true},true);
 var EMO={"Yêu Thích":"⭐","YouTube":"▶️","Truyền Hình":"📺","Thể Thao":"⚽","Giải Trí":"🎬","Tiện Ích":"🧰","Android 5.1.1":"🤖"};
 var TABS=["Yêu Thích","YouTube","Truyền Hình","Thể Thao","Giải Trí","Tiện Ích","Android 5.1.1"],ALL=TABS[0],apps=[],cat=ALL,cur=null,lastCard=0,q="";
 /* Mỗi lần focus sang một ứng dụng: chọn một màu ngẫu nhiên (khác rõ so với màu trước) rồi nhuộm toàn giao diện. */
-var toneFront=0,curHue=38,lastCardApp=null;
-function pickHue(){
-  var h,t=0;
-  do{h=Math.floor(Math.random()*360);t++}
-  while(t<20&&Math.min(Math.abs(h-curHue),360-Math.abs(h-curHue))<70);
-  return h;
-}
-function hsl(h,s,l,a){return a==null?"hsl("+h+","+s+"%,"+l+"%)":"hsla("+h+","+s+"%,"+l+"%,"+a+")"}
-function applyTheme(h){
-  var h2=(h+70+Math.floor(Math.random()*60))%360;   /* màu phụ, lệch rõ so với màu chính */
-  var C1=hsl(h,92,50),C2=hsl(h2,85,52),acc=hsl(h,95,64);
-  var glow=hsl(h,100,62,.42),glow2=hsl(h,100,62,.62);
-  var grad="linear-gradient(110deg,"+C1+","+C2+")";
+var toneFront=0,curPal=-1,lastCardApp=null;
+/* Bảng màu lấy từ MiHD Store: mỗi lần focus sang app khác chọn ngẫu nhiên một cặp màu, không trùng lần trước. */
+var PALETTES=[["245,158,11","124,58,237"],["34,211,238","59,130,246"],["236,72,153","124,58,237"],["16,185,129","6,182,212"],["249,115,22","217,70,239"],["99,102,241","6,182,212"],["20,184,166","14,116,144"],["244,114,182","147,51,234"],["251,191,36","79,70,229"]];
+function toDark(rgb,lift){return rgb.split(",").map(function(v){return Math.round(Number(v)*0.11+lift)}).join(",")}
+function darker(rgb,k){return rgb.split(",").map(function(v){return Math.round(Number(v)*k)}).join(",")}
+function applyTheme(i){
+  var p=PALETTES[i],A=p[0],B=p[1];
+  var grad="linear-gradient(110deg,rgb("+darker(A,.85)+"),rgb("+B+"))";
   var css=
-   ".brand b,#hk{color:"+hsl(h,100,68)+"}#st{color:"+hsl(h,100,78)+"}"+
    ".tab.on,#pb,#upd,.star{background:"+grad+"}"+
-   ".tab.on{box-shadow:0 3px 12px "+glow+"}"+
-   ".tab:focus{box-shadow:0 0 0 .14rem rgba(255,255,255,.85),0 3px 14px "+glow2+"}"+
-   "#upd{box-shadow:0 .5rem 1.4rem "+glow+"}"+
-   "#upd:focus{box-shadow:0 0 0 .2rem #fff,0 .5rem 1.6rem "+glow2+"}"+
-   ".search.f,.rbtn:focus{box-shadow:0 0 0 .14rem "+acc+"}"+
-   ".card:focus{border-color:#fff;box-shadow:0 0 0 .14rem "+acc+",0 .4rem 1.2rem rgba(0,0,0,.55)}"+
-   "#hart{box-shadow:0 1rem 3rem "+glow+"}"+
-   "#bg{background-color:"+hsl(h,45,6)+"}";
+   ".tab.on,#upd span{text-shadow:0 1px 2px rgba(0,0,0,.35)}"+
+   ".tab.on{box-shadow:0 3px 12px rgba("+B+",.30)}"+
+   ".tab:focus{box-shadow:0 0 0 .14rem rgba(255,255,255,.85),0 3px 14px rgba("+B+",.40)}"+
+   "#upd{box-shadow:0 .5rem 1.4rem rgba("+B+",.30)}"+
+   "#upd:focus{box-shadow:0 0 0 .2rem #fff,0 .5rem 1.6rem rgba("+B+",.45)}"+
+   ".search.f,.rbtn:focus{box-shadow:0 0 0 .14rem rgb("+B+")}"+
+   ".card:focus{border-color:#fff;box-shadow:0 0 0 .14rem rgb("+B+"),0 .4rem 1.2rem rgba(0,0,0,.55)}"+
+   "#hart{box-shadow:0 1rem 3rem rgba("+B+",.20)}"+
+   "#bg{background-color:rgb("+toDark(A,5)+");background-image:linear-gradient(135deg,rgb("+toDark(A,5)+"),rgb("+toDark(B,8)+"))}";
   $("theme").textContent=css;
-  /* ánh sáng loang hai màu, chuyển chéo mượt giữa hai lớp nền */
+  /* ánh sáng loang giống MiHD (độ sáng 0.28 / 0.36 / 0.10), chuyển chéo mượt giữa hai lớp nền */
   var bg=$("bg"),layers=bg.querySelectorAll(".tone");
   if(layers.length<2)return;
   var next=1-toneFront;
   layers[next].style.background=
-    "radial-gradient(ellipse at 20% 5%,"+hsl(h,100,58,.32)+",transparent 30%),"+
-    "radial-gradient(ellipse at 78% 10%,"+hsl(h2,95,56,.40)+",transparent 33%),"+
-    "radial-gradient(ellipse at 52% 42%,"+hsl(h,100,58,.11)+",transparent 32%)";
+    "radial-gradient(ellipse at 20% 5%,rgba("+A+",.28),transparent 29%),"+
+    "radial-gradient(ellipse at 78% 10%,rgba("+B+",.36),transparent 32%),"+
+    "radial-gradient(ellipse at 52% 42%,rgba("+A+",.10),transparent 32%)";
   layers[next].className="tone active";
   layers[toneFront].className="tone";
   toneFront=next;
 }
-function cycleBackgroundTone(){curHue=pickHue();applyTheme(curHue)}
+function cycleBackgroundTone(){
+  var i,t=0;
+  do{i=Math.floor(Math.random()*PALETTES.length);t++}while(i===curPal&&t<20);
+  curPal=i;applyTheme(i);
+}
 function norm(s){s=String(s||"").toLowerCase();try{s=s.normalize("NFD").replace(/[\u0300-\u036f]/g,"")}catch(e){}return s.replace(/đ/g,"d")}
 function match(a,k){return norm(a.name+" "+(a.desc||"")+" "+(a.category||"")).indexOf(norm(k))>=0}
 function $(i){return document.getElementById(i)}
