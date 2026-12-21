@@ -42,9 +42,9 @@ button{font-family:inherit;color:#fff;border:0;background:none;padding:0;margin:
 #hn{margin:.45rem 0 .5rem;font-size:3.2rem;line-height:1.06;font-weight:800;color:#fff;overflow-wrap:break-word}
 #hd{margin:0;font-size:1.2rem;color:#d7d9e5;line-height:1.4;max-height:3.4rem;overflow:hidden}
 #hm{margin-top:.6rem;font-size:.95rem;color:#aab0c2}
-#ibtn{margin-top:1.1rem;background:linear-gradient(110deg,#f59e0b,#c026d3);color:#fff;border-radius:3rem;padding:.75rem 2.6rem;font-size:1.25rem;font-weight:800;display:none;box-shadow:0 .5rem 1.4rem rgba(192,38,211,.4)}
-#ibtn:focus{box-shadow:0 0 0 .2rem #fff,0 .5rem 1.6rem rgba(192,38,211,.6)}
-#st{margin-top:.6rem;min-height:1.3rem;font-size:.95rem;font-weight:700;color:#fcd34d}
+#pbw{display:none;margin-top:.7rem;width:24rem;max-width:100%;height:.5rem;border-radius:1rem;background:rgba(255,255,255,.16);overflow:hidden}
+#pb{height:100%;width:0;border-radius:1rem;background:linear-gradient(110deg,#f59e0b,#c026d3);-webkit-transition:width .3s ease;transition:width .3s ease}
+#st{margin-top:1rem;min-height:1.3rem;font-size:.95rem;font-weight:700;color:#fcd34d}
 #hart{display:none;position:relative;flex:none;width:27rem;height:15.2rem;border-radius:.9rem;overflow:hidden;background:#171b2b;box-shadow:0 1rem 3rem rgba(124,58,237,.35)}
 #hart.on{display:block}
 #himg{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;opacity:1;-webkit-transition:opacity .25s ease;transition:opacity .25s ease}
@@ -77,13 +77,14 @@ html.phone{font-size:2.9vh}
 .phone .search{width:8rem;height:2.5rem;margin-right:.5rem}
 .phone .rbtn{width:2.5rem;height:2.5rem}
 .phone #hero{padding:.4rem 1.2rem 0}
-.phone .htxt{width:100%;padding:0}
-.phone #hart{display:none!important}
+.phone .htxt{width:57%;padding:0}
+.phone #hart{width:16rem;height:9rem;border-radius:.7rem}
+.phone #hemo{font-size:4rem}
 .phone #hk{font-size:.8rem}
 .phone #hn{font-size:2.1rem;margin:.15rem 0}
-.phone #hd{font-size:1rem;max-height:1.5rem;white-space:nowrap;text-overflow:ellipsis}
+.phone #hd{font-size:1rem;max-height:1.5rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .phone #hm{font-size:.85rem;margin-top:.3rem}
-.phone #ibtn{margin-top:.5rem;padding:.5rem 2rem;font-size:1.05rem}
+.phone #pbw{margin-top:.4rem;height:.4rem}
 .phone #st{margin-top:.3rem;min-height:0;font-size:.85rem}
 .phone .rowtitle{padding:0 1.2rem;margin-bottom:.2rem}
 .phone #rt{font-size:1.2rem}
@@ -118,8 +119,8 @@ html.phone{font-size:2.9vh}
       <h2 id="hn">JK Store</h2>
       <p id="hd">Đang tải danh sách…</p>
       <div id="hm"></div>
-      <button id="ibtn">↓ Cài đặt</button>
       <div id="st"></div>
+      <div id="pbw"><div id="pb"></div></div>
     </div>
     <div id="hart"><img id="himg" alt=""><div id="hemo"></div></div>
   </div>
@@ -148,11 +149,11 @@ function applyTheme(h){
   var grad="linear-gradient(110deg,"+C1+","+C2+")";
   var css=
    ".brand b,#hk{color:"+hsl(h,100,68)+"}#st{color:"+hsl(h,100,78)+"}"+
-   ".tab.on,#ibtn,#upd,.star{background:"+grad+"}"+
+   ".tab.on,#pb,#upd,.star{background:"+grad+"}"+
    ".tab.on{box-shadow:0 3px 12px "+glow+"}"+
    ".tab:focus{box-shadow:0 0 0 .14rem rgba(255,255,255,.85),0 3px 14px "+glow2+"}"+
-   "#ibtn,#upd{box-shadow:0 .5rem 1.4rem "+glow+"}"+
-   "#ibtn:focus,#upd:focus{box-shadow:0 0 0 .2rem #fff,0 .5rem 1.6rem "+glow2+"}"+
+   "#upd{box-shadow:0 .5rem 1.4rem "+glow+"}"+
+   "#upd:focus{box-shadow:0 0 0 .2rem #fff,0 .5rem 1.6rem "+glow2+"}"+
    ".search.f,.rbtn:focus{box-shadow:0 0 0 .14rem "+acc+"}"+
    ".card:focus{border-color:#fff;box-shadow:0 0 0 .14rem "+acc+",0 .4rem 1.2rem rgba(0,0,0,.55)}"+
    "#hart{box-shadow:0 1rem 3rem "+glow+"}"+
@@ -187,19 +188,28 @@ function meta(a){return [a.version&&"Phiên bản "+a.version,a.size].filter(Boo
 
 function msg(t){
   $("hk").textContent="";$("hn").textContent="JK Store";$("hd").textContent=t;$("hm").textContent="";
-  $("ibtn").style.display="none";$("st").textContent="";
+  setStatus("");
   $("hart").className="";$("rc").textContent="";
 }
-function setStatus(t){$("st").textContent=t}
+var stAt=0;
+/* Hiển thị tiến trình tải/cài đặt: chữ trạng thái + thanh phần trăm */
+function setStatus(t){
+  $("st").textContent=t;
+  var m=/(\d+)%/.exec(t||""),w=$("pbw");
+  if(m){w.style.display="block";$("pb").style.width=m[1]+"%"}
+  else if(/Đã tải xong|Đã mở trình cài đặt/.test(t||"")){w.style.display="block";$("pb").style.width="100%"}
+  else w.style.display="none";
+  stAt=t?Date.now():0;
+}
 function install(a){
   if(window.Android&&a&&/^https?:\/\//i.test(a.url||"")){Android.install(a.url,a.name||"ứng dụng")}
   else setStatus("Mục này chưa có link tải hợp lệ.");
 }
 
 function show(a){
-  if(a!==cur)$("st").textContent="";
+  /* giữ nguyên tiến trình đang chạy khi lướt sang app khác; chỉ xóa thông báo cũ */
+  if(a!==cur&&Date.now()-stAt>6000)setStatus("");
   cur=a;
-  $("ibtn").style.display="inline-block";
   $("hk").textContent=(q?"KẾT QUẢ TÌM KIẾM":(cat===ALL?"APP YÊU THÍCH":cat.toUpperCase()));
   $("hn").textContent=a.name||"";
   $("hd").textContent=a.desc||"";
@@ -247,7 +257,7 @@ function renderRow(){
       lastCard=idx;show(a);
       row.scrollLeft=c.offsetLeft-(row.clientWidth-c.offsetWidth)/2;
     };
-    c.onclick=function(){if(touch){c.focus();return}install(a)};
+    c.onclick=function(){c.focus();install(a)};
     row.appendChild(c);
   });
   show(list[0]);
@@ -271,7 +281,6 @@ function build(){
   var f=$("row").children[0];if(f)f.focus();
 }
 
-$("ibtn").onclick=function(){install(cur)};
 var updUrl="";
 function onUpdate(code,url){updUrl=url;$("updv").textContent="1.0."+code;$("upd").style.display="block"}
 $("upd").onclick=function(){if(updUrl&&window.Android)Android.install(updUrl,"JK Store")};
@@ -305,26 +314,20 @@ document.addEventListener("keydown",function(e){
   }
   var ti=top.indexOf(a),ci=cards.indexOf(a);
   e.preventDefault();
-  var ib=$("ibtn"),ibOn=ib.style.display!=="none";
   var up=$("upd"),upOn=up.style.display==="block";
   var onTab=$("tabs").querySelector(".tab.on")||top[0];
   var cardFocus=function(){if(cards.length)cards[Math.min(lastCard,cards.length-1)].focus()};
   if(ti>=0){
     if(L&&ti>0)top[ti-1].focus();
     else if(R&&ti<top.length-1)top[ti+1].focus();
-    else if(D){if(ibOn)ib.focus();else if(upOn)up.focus();else cardFocus()}
-  }else if(a===ib){
-    if(U)onTab.focus();
-    else if(D)cardFocus();
-    else if(R&&upOn)up.focus();
+    else if(D){if(upOn)up.focus();else cardFocus()}
   }else if(a===up){
-    if(L&&ibOn)ib.focus();
-    else if(D)cardFocus();
+    if(D)cardFocus();
     else if(U)onTab.focus();
   }else if(ci>=0){
     if(L&&ci>0)cards[ci-1].focus();
     else if(R&&ci<cards.length-1)cards[ci+1].focus();
-    else if(U){if(ibOn)ib.focus();else onTab.focus()}
+    else if(U){if(upOn)up.focus();else onTab.focus()}
   }else{
     if(cards.length)cards[0].focus();else top[0].focus();
   }
