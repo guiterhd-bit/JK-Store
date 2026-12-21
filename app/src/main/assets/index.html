@@ -16,7 +16,7 @@ button{font-family:inherit;color:#fff;border:0;background:none;padding:0;margin:
 #app{position:relative;z-index:1;height:100vh;display:flex;flex-direction:column}
 
 /* thanh trên */
-.brand,#tabs,.search,.rbtn{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.13);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.brand,#tabs,.search{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.13);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 .top{display:flex;align-items:center;justify-content:space-between;padding:.9rem 2.6rem 0}
 .brand{display:flex;align-items:center;flex:none;border-radius:3rem;padding:.3rem 1.1rem .3rem .4rem;font-size:1.3rem;font-weight:800;white-space:nowrap}
 .brand img{width:2.5rem;height:2.5rem;margin-right:.6rem;border-radius:.7rem;object-fit:cover}
@@ -31,9 +31,7 @@ button{font-family:inherit;color:#fff;border:0;background:none;padding:0;margin:
 .search input{flex:1;min-width:0;background:none;border:0;outline:none;color:#fff;font-size:.95rem;font-family:inherit}
 .search input::-webkit-input-placeholder{color:rgba(255,255,255,.6)}
 .search input::placeholder{color:rgba(255,255,255,.6)}
-.search.f,.rbtn:focus{border-color:rgba(255,255,255,.85);box-shadow:0 0 0 .14rem rgba(168,85,247,.9)}
-.rbtn{border-radius:50%;width:2.7rem;height:2.7rem;display:flex;align-items:center;justify-content:center}
-.rbtn svg{width:1.3rem;height:1.3rem}
+.search.f{border-color:rgba(255,255,255,.85);box-shadow:0 0 0 .14rem rgba(168,85,247,.9)}
 
 /* khu giới thiệu: chữ bên trái, thumbnail lớn bên phải */
 #hero{flex:1;display:flex;align-items:center;justify-content:space-between;padding:.8rem 3.2rem 0;min-height:0}
@@ -75,7 +73,6 @@ html.phone{font-size:2.9vh}
 .phone #tabs{margin:0 .6rem;padding:.2rem}
 .phone .tab{padding:.45rem .7rem;font-size:.85rem}
 .phone .search{width:8rem;height:2.5rem;margin-right:.5rem}
-.phone .rbtn{width:2.5rem;height:2.5rem}
 .phone #hero{padding:.4rem 1.2rem 0}
 .phone .htxt{width:57%;padding:0}
 .phone #hart{width:16rem;height:9rem;border-radius:.7rem}
@@ -111,7 +108,7 @@ html.phone{font-size:2.9vh}
   <div class="top">
     <div class="brand"><img src="logo.png" alt=""><span>JK <b>Store</b></span></div>
     <div id="tabs"></div>
-    <div class="right"><div class="search" id="sbox"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg><input id="q" type="text" placeholder="Tìm kiếm" autocomplete="off"></div><button id="refresh" class="rbtn" title="Làm mới"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></button></div>
+    <div class="right"><div class="search" id="sbox"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg><input id="q" type="text" placeholder="Tìm kiếm" autocomplete="off"></div></div>
   </div>
   <div id="hero">
     <div class="htxt">
@@ -149,7 +146,7 @@ function applyTheme(i){
    ".tab:focus{box-shadow:0 0 0 .14rem rgba(255,255,255,.85),0 3px 14px rgba("+B+",.40)}"+
    "#upd{box-shadow:0 .5rem 1.4rem rgba("+B+",.30)}"+
    "#upd:focus{box-shadow:0 0 0 .2rem #fff,0 .5rem 1.6rem rgba("+B+",.45)}"+
-   ".search.f,.rbtn:focus{box-shadow:0 0 0 .14rem rgb("+B+")}"+
+   ".search.f{box-shadow:0 0 0 .14rem rgb("+B+")}"+
    ".card:focus{border-color:#fff;box-shadow:0 0 0 .14rem rgb("+B+"),0 .4rem 1.2rem rgba(0,0,0,.55)}"+
    "#hart{box-shadow:0 1rem 3rem rgba("+B+",.20)}"+
    "#bg{background-color:rgb("+toDark(A,5)+");background-image:linear-gradient(135deg,rgb("+toDark(A,5)+"),rgb("+toDark(B,8)+"))}";
@@ -232,10 +229,17 @@ function showArt(a){
   }
 }
 
+/* Cuộn thanh tab để tab đang focus luôn nằm giữa vùng nhìn thấy (thanh tab ngắn hơn danh sách tab) */
+function revealTab(t){
+  var box=$("tabs");
+  var bb=box.getBoundingClientRect(),tb=t.getBoundingClientRect();
+  var d=(tb.left+tb.width/2)-(bb.left+bb.width/2);
+  if(Math.abs(d)>1)box.scrollLeft=box.scrollLeft+d;
+}
 function topList(){
   var r=[],t=$("tabs").children;
   for(var i=0;i<t.length;i++)r.push(t[i]);
-  r.push($("q"));r.push($("refresh"));
+  r.push($("q"));
   return r;
 }
 function cardList(){var r=[],c=$("row").children;for(var i=0;i<c.length;i++)r.push(c[i]);return r}
@@ -277,6 +281,7 @@ function build(){
     box.appendChild(b);
   });
   renderRow();
+  var on=box.querySelector(".tab.on");if(on)revealTab(on);
   var f=$("row").children[0];if(f)f.focus();
 }
 
@@ -286,7 +291,6 @@ $("upd").onclick=function(){if(updUrl&&window.Android)Android.install(updUrl,"JK
 $("q").oninput=function(){q=this.value.trim();renderRow()};
 $("q").onfocus=function(){$("sbox").className="search f"};
 $("q").onblur=function(){$("sbox").className="search"};
-$("refresh").onclick=function(){msg("Đang tải danh sách…");if(window.Android)Android.loadCatalog()};
 function onCatalog(text){
   try{apps=JSON.parse(text).apps||[]}catch(e){msg("File catalog.json bị sai định dạng.");return}
   build();
@@ -297,6 +301,7 @@ function onCatalogError(m){msg("Không tải được danh sách: "+m)}
 /* Focus sang một ứng dụng khác (thẻ trong hàng) => đổi sang màu ngẫu nhiên mới. */
 document.addEventListener("focusin",function(e){
   var t=e.target;
+  if(t&&t.className&&String(t.className).split(" ").indexOf("tab")>=0)revealTab(t);
   if(t&&t.className&&String(t.className).split(" ").indexOf("card")>=0&&t!==lastCardApp){
     lastCardApp=t;cycleBackgroundTone();
   }
