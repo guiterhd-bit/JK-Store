@@ -193,16 +193,6 @@
       "desc": "Thể Thao Quốc Tế"
     },
     {
-      "name": "Chợ Phim",
-      "icon": "https://raw.githubusercontent.com/guiterhd-bit/thumbnails/main/chophim.png",
-      "category": "Giải Trí",
-      "version": "2.7.3",
-      "size": "4 MB",
-      "url": "https://github.com/guiterhd-bit/kho-apps/raw/refs/heads/main/chophim.apk",
-      "desc": "Xem Phim Miễn Phí",
-      "favorite": true
-    },
-    {
       "name": "Film4K",
       "icon": "https://raw.githubusercontent.com/guiterhd-bit/thumbnails/main/Film4k.png",
       "category": "Giải Trí",
